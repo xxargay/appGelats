@@ -1,4 +1,4 @@
-// ingredients.js - VERSIÓ DEFINITIVA AMB VALORS PAC COHERENTS
+// ingredients.js - VERSIÓ 2.5.0 AMB BUGFIXES
 
 const ingredientsDB = {
     // === BASE AQUOSA ===
@@ -358,6 +358,7 @@ const ingredientsDB = {
         dosi_minima: 1.25,
         factor_corr: 75,
         max: 15,
+        equivalent_xantana: 0.5,
         preu: 0.025,
         unitat: "g",
         equivalencia: "1 cull. = 7 g / 1 làmina = 2 g"
@@ -375,6 +376,7 @@ const ingredientsDB = {
         dosi_minima: 0.5,
         factor_corr: 30,
         max: 7,
+        equivalent_xantana: 1.0,
         preu: 0.047,
         unitat: "g",
         equivalencia: "1 cull. de café = 3 g"
@@ -392,6 +394,7 @@ const ingredientsDB = {
         dosi_minima: 22.5,
         factor_corr: 1350,
         max: 250,
+        equivalent_xantana: 0.2,
         preu: 0.012,
         unitat: "g",
         equivalencia: "1 cull. = 8 g"
@@ -409,6 +412,7 @@ const ingredientsDB = {
         dosi_minima: 9,
         factor_corr: 540,
         max: 120,
+        equivalent_xantana: 0.3,
         preu: 0.004,
         unitat: "g",
         equivalencia: "1 cull. = 10 g"

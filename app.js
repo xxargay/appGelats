@@ -1,4 +1,4 @@
-// app.js - VERSIÓ COMPLETA AMB GESTIÓ AVANÇADA DE RECEPTES
+// app.js - VERSIÓ 2.5.0 AMB BUGFIXES
 
 let quantitatsActuals = {};
 
@@ -76,7 +76,7 @@ function obtenirColorGrup(grupId) {
         'espessidors': '#e83e8c',
         'aromes': '#ffc107',
         'fruits_secs': '#6610f2',
-		'alcohols': '#dc3545'      // ← NOU COLOR PER ALCOHOLS
+		'alcohols': '#dc3545'
     };
     return colors[grupId] || '#b4e0ff';
 }
@@ -312,38 +312,7 @@ function calcularEstructura(quantitats) {
     return Math.min(eficienciaTotal + cosNatural, 100);
 }
 ///////////////////////////////////////////////////////////////////////////////
-/*function calcularCremositat(quantitats) {
-    let cremositatTotal = 0;
-    let volumTotal = 0;
-    
-    Object.keys(quantitats).forEach(id => {
-        const ing = ingredientsDB[id];
-        const qty = quantitats[id];
-        volumTotal += qty;
-        
-        let factor = 0;
-        
-        if (ing.greix) {
-            factor = ing.greix * 0.03;
-        }
-        
-        if (ing.grup === 'base_lactia') {
-            factor += 0.15 + (ing.greix || 0) * 0.02;
-        }
-        
-        if (ing.grup === 'espessidors') {
-            factor += 0.08;
-        }
-        
-        if (ing.nom.includes('nata') || ing.nom.includes('crema')) {
-            factor += 0.3;
-        }
-        
-        cremositatTotal += factor * qty;
-    });
-    
-    return volumTotal > 0 ? Math.min((cremositatTotal / volumTotal) * 100, 100) : 0;
-}*/
+///////////////////////////////////////////////////////////////////////////////
 function calcularCremositat(quantitats) {
     let greixTotal = 0;
     let solidsTotals = 0;
@@ -374,7 +343,8 @@ function calcularCremositat(quantitats) {
         pesTotal += qty;
         
         // Espessidors: convertim tots a equivalent de xantana (5% del pes)
-        if (ing.grup === 'espessidors' && ing.equivalent_xantana) {
+        // BUGFIX: equivalent_xantana ara està definit per tots els espessidors
+        if (ing.grup === 'espessidors' && ing.equivalent_xantana !== undefined) {
             equivalenciaXantana += (qty * ing.equivalent_xantana);
         }
     });
@@ -570,6 +540,7 @@ function guardarReceptes(receptes) {
 
 function mostrarModalGuardarRecepta() {
     const modal = document.createElement('div');
+    modal.className = 'modal-content';
     modal.style.cssText = `
         position: fixed;
         top: 50%;
@@ -658,6 +629,7 @@ function mostrarModalCarregarRecepta() {
     }
     
     const modal = document.createElement('div');
+    modal.className = 'modal-content';
     modal.style.cssText = `
         position: fixed;
         top: 50%;
@@ -754,7 +726,7 @@ function exportarRecepta() {
     
     const recepta = {
         nom: nomRecepta,
-        versio: '2.4',
+        versio: '2.5.0',
         data: new Date().toISOString(),
         quantitats: quantitatsActuals,
         ingredients: {}
@@ -868,6 +840,7 @@ function copiarLlistaCompra() {
 function mostrarLlistaCompra() {
     const llista = generarLlistaCompra();
     const modal = document.createElement('div');
+    modal.className = 'modal-content';
     modal.style.cssText = `
         position: fixed;
         top: 50%;
@@ -935,7 +908,7 @@ function mostrarLlistaCompra() {
 
 function tancarModal() {
     const fons = document.getElementById('modal-fons');
-    const modals = document.querySelectorAll('div[style*="position: fixed; top: 50%; left: 50%"]');
+    const modals = document.querySelectorAll('.modal-content');
     
     if (fons) fons.remove();
     modals.forEach(modal => modal.remove());

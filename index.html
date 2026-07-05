@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelats saludables - v. 2.4.3</title>
+	
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9ec3 0%, #b4e0ff 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #ff6b9d 0%, #7ec4ff 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0;
+        }
+        
+        .app-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 18px;
+            gap: 25px;
+        }
+        
+        .ingredients-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 8px;
+            max-height: 78vh;
+            overflow-y: auto;
+        }
+        
+        .results-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 8px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ff6b9d;
+            font-size: 1.35rem;
+        }
+        
+        .grup-ingredients {
+            margin-bottom: 20px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .grup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        
+        .grup-header h3 {
+            margin: 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #b4e0ff;
+            font-size: 1.1rem;
+        }
+        
+        .grup-content {
+            display: block;
+        }
+        
+        .grup-content.hidden {
+            display: none;
+        }
+        
+        .toggle-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+        
+        .ingredients-grup {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 10px;
+        }
+        
+        .ingredient {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        
+        .ingredient:hover {
+            background: #e9ecef;
+        }
+        
+        .ingredient-info {
+            flex: 1;
+        }
+        
+        .ingredient-info label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 2px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .equivalencia {
+            font-size: 0.75rem;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .quantitat-input {
+            width: 70px;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .result-grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .result-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .result-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ff6b9d;
+        }
+        
+        .result-unit {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        
+        .percentatge-value {
+            font-size: 1rem;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 2px;
+            color: #ff6b9d;
+        }
+        
+        .property-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 6px;
+            margin-top: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .property-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+        
+        .property-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3px;
+            font-size: 0.7rem;
+            color: #6c757d;
+        }
+        
+        /* Colors diferents per a cada grup */
+        .grup-ingredients:nth-child(1) h3 { color: #20c997; border-bottom-color: #20c997; }
+        .grup-ingredients:nth-child(2) h3 { color: #6f42c1; border-bottom-color: #6f42c1; }
+        .grup-ingredients:nth-child(3) h3 { color: #20a0c9; border-bottom-color: #20a0c9; }
+        .grup-ingredients:nth-child(4) h3 { color: #fd7e14; border-bottom-color: #fd7e14; }
+        .grup-ingredients:nth-child(5) h3 { color: #e83e8c; border-bottom-color: #e83e8c; }
+        .grup-ingredients:nth-child(6) h3 { color: #ffc107; border-bottom-color: #ffc107; }
+        .grup-ingredients:nth-child(7) h3 { color: #6610f2; border-bottom-color: #6610f2; }
+        
+        /* Estils per als avisos */
+        .aviso {
+            color: #856404;
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 3px;
+            font-size: 0.75rem;
+        }
+        
+        .aviso.ok {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 18px;
+        }
+        
+        .button-group-double {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .button-group-single {
+            grid-column: span 2;
+        }
+        
+        .boto-llista {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        .boto-llista:hover {
+            transform: scale(1.02);
+        }
+        
+        .boto-llista:active {
+            transform: scale(0.98);
+        }
+        
+        .boto-llista.guardar {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        }
+        
+        .boto-llista.carregar {
+            background: linear-gradient(135deg, #6f42c1 0%, #5a2d9e 100%);
+        }
+        
+        .boto-llista.reset {
+            background: #666;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .app-content {
+                flex-direction: column;
+            }
+            
+            .ingredients-grup {
+                grid-template-columns: 1fr;
+            }
+            
+            /* Mantenir estructura 3-3-3-2-2 també a mòbil */
+            .result-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+                overflow-x: auto;
+            }
+            
+            .result-grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .result-item {
+                min-width: 100px;
+                min-height: 90px;
+            }
+            
+            .result-value {
+                font-size: 1rem;
+            }
+            
+            .percentatge-value {
+                font-size: 0.9rem;
+            }
+            
+            .property-bar {
+                height: 10px;
+            }
+            
+            .property-labels {
+                font-size: 0.65rem;
+            }
+            
+            /* Botons en estructura 2-2-1 */
+            .button-group {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .button-group-double {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .button-group-single {
+                grid-column: span 2;
+            }
+            
+            .boto-llista {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Scroll horitzontal suau per a resultats en mòbil */
+        @media (max-width: 480px) {
+            .result-grid {
+                grid-template-columns: repeat(3, 100px);
+                gap: 8px;
+            }
+            
+            .result-grid-2 {
+                grid-template-columns: repeat(2, 120px);
+            }
+            
+            .result-item {
+                min-width: 90px;
+                padding: 8px;
+            }
+            
+            .result-label {
+                font-size: 0.75rem;
+            }
+            
+            .result-value {
+                font-size: 0.9rem;
+            }
+            
+            .result-unit {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gelats saludables - v. 2.4.2</h1>
+        </header>
+        
+        <div class="app-content">
+            <div class="ingredients-section">
+                <h2>Ingredients</h2>
+                <div id="llista-ingredients" class="ingredients-list">
+                    <!-- Aquí es carregaran els ingredients agrupats -->
+                </div>
+            </div>
+            
+            <div class="results-section">
+                <h2>Resultats</h2>
+                
+                <!-- FILA 1: Quantitat i Cost (3 elements) -->
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-label">Quantitat total</span>
+                        <div class="result-value" id="quantitat-total">0</div>
+                        <span class="result-unit">grams/mL</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Cost total</span>
+                        <div class="result-value" id="preu-total">0</div>
+                        <span class="result-unit">€</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Cost per 100g</span>
+                        <div class="result-value" id="preu-100">0</div>
+                        <span class="result-unit">€</span>
+                    </div>
+                </div>
+                
+                <!-- FILA 2: Calories (3 elements) -->
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-label">Calories totals</span>
+                        <div class="result-value" id="calories-totals">0</div>
+                        <span class="result-unit">kcal</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Calories per 100g</span>
+                        <div class="result-value" id="calories-100">0</div>
+                        <span class="result-unit">kcal</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Calories per 250g</span>
+                        <div class="result-value" id="calories-250">0</div>
+                        <span class="result-unit">kcal</span>
+                    </div>
+                </div>
+                
+                <!-- FILA 3: Nutrients (3 elements) -->
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-label">Sucre</span>
+                        <div class="result-value" id="sucre-total">0</div>
+                        <span class="result-unit">g</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Greix</span>
+                        <div class="result-value" id="greix-total">0</div>
+                        <span class="result-unit">g</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Proteïnes</span>
+                        <div class="result-value" id="proteines-total">0</div>
+                        <span class="result-unit">g</span>
+                    </div>
+                </div>
+                
+                <!-- FILA 4: Estructura i Anticongelant (2 elements) -->
+                <div class="result-grid result-grid-2">
+                    <div class="result-item">
+                        <span class="result-label">Estructura</span>
+                        <div class="percentatge-value" id="percentatge-estructura">0%</div>
+                        <div class="property-bar">
+                            <div class="property-fill" id="barra-estructura" style="width: 0%"></div>
+                        </div>
+                        <div class="property-labels">
+                            <span>Fluid</span>
+                            <span>Estable</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Anticongelant</span>
+                        <div class="percentatge-value" id="percentatge-anticongelant">0%</div>
+                        <div class="property-bar">
+                            <div class="property-fill" id="barra-anticongelant" style="width: 0%"></div>
+                        </div>
+                        <div class="property-labels">
+                            <span>Granissat</span>
+                            <span>Sorbet</span>
+                            <span>Cremós</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- FILA 5: Cremositat i Dolçor (2 elements) -->
+                <div class="result-grid result-grid-2">
+                    <div class="result-item">
+                        <span class="result-label">Cremositat</span>
+                        <div class="percentatge-value" id="percentatge-cremositat">0%</div>
+                        <div class="property-bar">
+                            <div class="property-fill" id="barra-cremositat" style="width: 0%"></div>
+                        </div>
+                        <div class="property-labels">
+                            <span>Lleuger</span>
+                            <span>Greixós</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Dolçor</span>
+                        <div class="percentatge-value" id="percentatge-dolcor">0%</div>
+                        <div class="property-bar">
+                            <div class="property-fill" id="barra-dolcor" style="width: 0%"></div>
+                        </div>
+                        <div class="property-labels">
+                            <span>Suau</span>
+                            <span>Intens</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="avisos-container"></div>
+                
+                <!-- Botons en estructura 2-2-1 -->
+				<div class="button-group">
+					<!-- Fila 1: 2 botons -->
+					<div class="button-group-double">
+						<button class="boto-llista" onclick="mostrarLlistaCompra()">
+							Veure Llista Compra
+						</button>
+						<button class="boto-llista" onclick="exportarRecepta()">
+							Exportar Recepta
+						</button>
+					</div>
+					
+					<!-- Fila 2: 2 botons -->
+					<div class="button-group-double">
+						<button class="boto-llista guardar" onclick="mostrarModalGuardarRecepta()">
+							Guardar Recepta
+						</button>
+						<button class="boto-llista carregar" onclick="mostrarModalCarregarRecepta()">
+							Carregar Recepta
+						</button>
+					</div>
+					
+					<!-- Fila 3: 2 botons -->
+					<div class="button-group-double">
+						<button class="boto-llista" onclick="importarRecepta()">
+							Importar Recepta
+						</button>
+						<button class="boto-llista reset" onclick="netejarTot()">
+							Netejar Tot
+						</button>
+					</div>
+				</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Base de dades d'ingredients -->
+    <script src="ingredients.js"></script>
+    
+    <!-- Lògica de l'aplicació -->
+    <script src="app.js"></script>
+</body>
+</html>
